@@ -489,3 +489,62 @@ test("a draft that asks questions their attached file may answer is flagged", ()
   const fine = check(state, { text: "Thanks, I'm interested.", asked, kind: "nudge" });
   assert.ok(!fine.reasons.some((r) => r.code === "their_file"));
 });
+
+test("times and dates written the way most of the world writes them still commit the user's time", () => {
+  const books = (text) => touchesScheduling({ text, asked: "When works?", kind: "nudge" });
+  for (const text of [
+    "Yes, 14:30 works for Maya.",
+    "How about 5 Nov at 10h30?",
+    "Maya is free on 12 March.",
+    "Maya can do the 5th of November.",
+    "Maya kann am 5. November.",
+    "Does 2026-11-05 work?",
+    "Maya can talk on 05.11.2026.",
+    "Can we do 15h00?",
+    "Let's talk in 2 hours.",
+    "Noon works for Maya.",
+    "This afternoon is fine.",
+    "Later today works.",
+  ]) assert.equal(books(text), true, text);
+  for (const text of [
+    "Any roles next week?",
+    "These 2 may fit Maya.",
+    "Maya shipped 5 marketing sites.",
+    "Glassdoor rates them 4.5.",
+    "Maya usually replies within 24h.",
+    "Maya has 3 decades of experience.",
+  ]) assert.equal(books(text), false, text);
+  // When a message came, in the same formats, still books nothing.
+  const intro = "Yes, please: Maya would like the intro to Lee Park at Hooli.";
+  for (const asked of ["Boardy, 5 Nov, 14:30: offered an intro to Lee Park.", "Nothing since 3 Nov.", "Still open from 14:05: which are a yes?", "Kai (2026-11-06) offered an intro."]) {
+    assert.equal(touchesScheduling({ text: intro, asked, kind: "reply" }), false, asked);
+  }
+  assert.equal(touchesScheduling({ text: "Yes, that works.", asked: "Kannst du am 5. November um 14:30?", kind: "reply" }), true, "their proposed time still counts");
+});
+
+test("autopilot holds a nudge that names a 24-hour time or a day-first date", () => {
+  const s = state();
+  core.addAgent(s, "Fonzi");
+  const fine = core.addDraft(s, { agent: "Fonzi", kind: "nudge", text: "Any new roles for Maya?", sources: [] });
+  const held = ["Is Maya free at 14:30?", "Could Maya talk on 5 Nov?", "Does 2026-11-05 suit Maya?"].map((text) => core.addDraft(s, { agent: "Fonzi", kind: "nudge", text, asked: "a time", sources: [] }));
+  s.autopilot = true;
+  core.recheckOpen(s);
+  assert.equal(fine.status, "approved", "an ordinary nudge still goes out on autopilot");
+  for (const q of held) {
+    assert.equal(q.status, "pending", q.text);
+    assert.ok(q.check.reasons.some((r) => r.code === "scheduling"), q.text);
+  }
+});
+
+test("day-first and ISO dates aren't read as claims", () => {
+  assert.deepEqual(numbers("Maya is free on 5 Nov or 2026-11-06 at 15h00"), []);
+  assert.deepEqual(numbers("the 5th of November, 2026"), []);
+  assert.deepEqual(numbers("led a team of 6 on 12 March"), ["6"]);
+});
+
+test("pay in other currencies and formats still needs the user", () => {
+  for (const text of ["The budget is €90k.", "The role pays 25 LPA.", "Up to 80.000 EUR.", "£70,000 a year.", "It's 50/hour.", "₪30,000 a month.", "Paid 400 per day.", "90 000 € brut."]) {
+    assert.ok(codes(check(state(), { text, kind: "nudge" })).includes("pay_or_offer"), text);
+  }
+  assert.ok(!codes(check(state(), { text: "Maya is in Pittsburgh and open to remote roles.", kind: "nudge" })).includes("pay_or_offer"));
+});
