@@ -258,7 +258,9 @@ test("auto-approve through the real command", () => {
   run();
   shim("agent", "add", "Jack & Jill");
   shim("profile", "set", "where", "NYC");
-  assert.match(shim("auto").stdout, /Autopilot is on\.\nI answer by myself: Jack & Jill/, "autopilot is on from the start");
+  assert.match(shim("auto").stdout, /Autopilot is off\.\nI ask you first: Jack & Jill/, "autopilot starts off");
+  assert.match(shim("auto", "all", "on").stdout, /Autopilot on/);
+  assert.match(shim("auto").stdout, /I answer by myself: Jack & Jill/);
   assert.match(shim("auto", "all", "off").stdout, /Autopilot off/);
   assert.match(shim("auto").stdout, /I ask you first: Jack & Jill/);
   assert.match(shim("auto", "Jack", "&", "Jill").stdout, /without asking, up to 10 a day/);

@@ -82,7 +82,7 @@ Every AI Sellme starts gets these lines, word for word. The jokes stay between y
 
 ## 🎯 Sure? It sends. Not sure? It asks.
 
-Autopilot is on from the start. A message goes out by itself only when every claim in it is backed by your resume or your own answers and passes the truth check. Everything else lands on your list as a ready-to-send draft: press `y`, or edit it first.
+Autopilot starts off: you approve every message at first. After you approve 10 answers in a row on one topic (your location, say) exactly as drafted, SELLME offers to answer that topic by itself for that agent, and you can turn autopilot on for everything whenever you like. With it on, a message goes out by itself only when every claim in it is backed by your resume or your own answers and passes the truth check. Everything else lands on your list as a ready-to-send draft: press `y`, or edit it first.
 
 <p align="center">
   <img src="assets/truth.svg" alt="The truth check on a draft card: a reply saying a team of 20 is flagged because 20 isn't in your facts, edited to 6, then sold to Fonzi." width="100%">

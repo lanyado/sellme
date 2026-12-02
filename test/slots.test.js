@@ -16,6 +16,7 @@ function state({ mode = "rules", windows = true } = {}) {
   s.profile.location.timezone = TZ;
   core.addAgent(s, "Fonzi");
   core.addAgent(s, "Standout", { handle: "+15550100" });
+  core.setAutopilot(s, true); // So it's the booking setting that decides, not autopilot.
   if (windows) core.addWindow(s, "mon-fri", "09:00-17:00");
   core.setScheduling(s, mode);
   return s;
@@ -51,6 +52,7 @@ test("ask, the default, never offers a time by itself", () => {
   const s = freshState();
   s.profile.location.timezone = TZ;
   core.addAgent(s, "Fonzi");
+  core.setAutopilot(s, true);
   assert.equal(s.consent.scheduling.mode, "ask");
   const q = offer(s);
   assert.equal(q.status, "pending");

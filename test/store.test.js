@@ -107,7 +107,8 @@ test("fresh state is version 2 and matches an upgraded one", () => {
   const s = freshState();
   assert.equal(s.version, VERSION);
   assert.deepEqual(s, upgrade(structuredClone(s)));
-  assert.equal(s.consent.reply.mode, "free", "same as today's default autopilot");
+  assert.equal(s.autopilot, false, "autopilot starts off");
+  assert.equal(s.consent.reply.mode, "ask", "follows autopilot");
   sandbox();
   assert.deepEqual(load(), s);
 });
@@ -158,4 +159,13 @@ test("after the upgrade the truth check still catches the floor", () => {
   assert.equal(revealsFloor(s, "I'm looking for $180K."), true);
   const v = check(s, { text: "Maya is looking for $180K.", asked: "What's her number?", sources: ["profile.floor"] });
   assert.notEqual(v.result, "ok");
+});
+
+test("autopilot starts off for a new user and stays as an existing user left it", () => {
+  sandbox();
+  assert.equal(load().autopilot, false);
+  sandbox({ ...V1(), autopilot: true });
+  assert.equal(load().autopilot, true, "the upgrade never changes their choice");
+  sandbox({ version: 1, profile: { name: "Ari" }, roles: [], queue: [] });
+  assert.equal(load().autopilot, false, "never chosen reads as off");
 });
