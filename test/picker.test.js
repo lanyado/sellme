@@ -20,6 +20,8 @@ import { findOnPath, toolCommand } from "../lib/rewrite.js";
 import { helperCommand, shimCmd } from "../lib/install.js";
 import { linkedinLogin as linkedinLoginFrom } from "../lib/linkedin.js";
 import { freshState as newState, home, load, withState } from "../lib/store.js";
+// scheduledRun proves the gate first. A fake runner isn't Claude Code, so these tests stand in for that proof.
+const PASS = async () => ({ ok: true });
 // These tests check the approval gate itself, so autopilot is off unless a test turns it on.
 const freshState = () => ({ ...newState(), autopilot: false });
 
@@ -747,7 +749,7 @@ test("a check reads the people the user writes to first, then the agent sites an
     order.push(`end ${lane}`);
     return { ok: true, output: "done" };
   };
-  assert.equal((await scheduledRun({ runner, platform: "linux" })).ok, true);
+  assert.equal((await scheduledRun({ prove: PASS, runner, platform: "linux" })).ok, true);
   const lastPerson = Math.max(order.indexOf("end email"), order.indexOf("end linkedin"));
   assert.ok(order.indexOf("start websites") > lastPerson && order.indexOf("start apps") > lastPerson, order.join(", "));
 }));
@@ -762,17 +764,17 @@ test("a check does nothing while paused, and two can't overlap", () => withSandb
     withState((s) => { (s.lane_runs ??= {})[lane] = new Date().toISOString(); });
     return { ok: true, output: "done" };
   };
-  assert.equal((await scheduledRun({ runner, platform: "linux" })).skipped, "paused");
+  assert.equal((await scheduledRun({ prove: PASS, runner, platform: "linux" })).skipped, "paused");
   assert.equal(ran, 0);
   withState((s) => { s.paused = false; });
-  assert.equal((await scheduledRun({ runner, platform: "linux" })).ok, true);
+  assert.equal((await scheduledRun({ prove: PASS, runner, platform: "linux" })).ok, true);
   assert.equal(ran, 2, "email and LinkedIn, at the same time");
   assert.equal(load().schedule_last.ok, true);
   assert.ok(load().last_run, "the check records the time once every lane is done");
   const inner = [];
-  await scheduledRun({ platform: "linux", runner: async () => { inner.push(await scheduledRun({ runner })); return { ok: true, output: "" }; } });
+  await scheduledRun({ prove: PASS, platform: "linux", runner: async () => { inner.push(await scheduledRun({ prove: PASS, runner })); return { ok: true, output: "" }; } });
   assert.equal(inner[0].skipped, "already running");
-  const stoppedEarly = await scheduledRun({ platform: "linux", runner: async () => ({ ok: true, output: "I couldn't read my instructions." }) });
+  const stoppedEarly = await scheduledRun({ prove: PASS, platform: "linux", runner: async () => ({ ok: true, output: "I couldn't read my instructions." }) });
   assert.equal(stoppedEarly.ok, false, "a clean exit that never got to the end isn't a finished check");
   assert.match(stoppedEarly.why, /stopped before it finished/);
 }));
@@ -819,7 +821,7 @@ test("a check that can't read Messages leaves the texts lane out and says why, i
       withState((st) => { (st.lane_runs ??= {})[lane] = new Date().toISOString(); });
       return { ok: true, output: "done" };
     };
-    const last = await scheduledRun({ runner, platform: "darwin", texts: false });
+    const last = await scheduledRun({ prove: PASS, runner, platform: "darwin", texts: false });
     assert.ok(!ran.includes("texts"));
     assert.equal(last.ok, true, "the lanes it could run all finished");
     assert.match(fs.readFileSync(path.join(process.env.SELLME_HOME, "schedule.log"), "utf8"), /\[texts\] Skipped: this check can't read Messages/);
@@ -1643,14 +1645,14 @@ test("after a message to an agent that answers fast, a short run stays in that o
   await withSandbox(async () => {
     withState((st) => Object.assign(st, { agents: s.agents, setup_done: true }));
     const prompts = [];
-    const result = await scheduledRun({ platform: "linux", follow: "Jack & Jill", runner: async (p) => (prompts.push(p), { ok: true, output: "Jack answered." }) });
+    const result = await scheduledRun({ prove: PASS, platform: "linux", follow: "Jack & Jill", runner: async (p) => (prompts.push(p), { ok: true, output: "Jack answered." }) });
     assert.deepEqual(result, { followed: "Jack & Jill", ok: true });
     assert.equal(prompts.length, 1);
     assert.ok(!load().last_run, "a follow-up isn't the hourly check");
     // A just-connected agent with no chat: one run for it, then it's no longer "just connected", or every open repeats it.
     withState((st) => { st.agents.find((a) => a.name === "Fonzi").intro = true; });
     prompts.length = 0;
-    const opened = await scheduledRun({ platform: "linux", start: "Fonzi", runner: async (p) => (prompts.push(p), { ok: true, output: "Fonzi has no chat." }) });
+    const opened = await scheduledRun({ prove: PASS, platform: "linux", start: "Fonzi", runner: async (p) => (prompts.push(p), { ok: true, output: "Fonzi has no chat." }) });
     assert.deepEqual(opened, { opened: "Fonzi", ok: true });
     assert.equal(prompts.length, 1, "one lane, not a whole check");
     assert.ok(!load().agents.find((a) => a.name === "Fonzi").intro);
