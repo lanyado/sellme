@@ -16,7 +16,7 @@ Prefer MCP over texting when it covers the question. Reading is fine. Tools that
 
 ## iMessage (Standout, or Fonzi by text)
 
-Needs a Mac and a messages connector. Send only to the exact `to` handle from `outbox`. Never message anyone else, and never create a contact.
+Needs a Mac and a messages connector to read. In a run SELLME started, send with `mcp__sellme__send` and `{"draft_id": "<the outbox id>"}`, nothing else: SELLME sends the approved words to the approved number from Messages itself and marks it sent, so there's no `sent` to run after. The gate refuses the messages connector's own send in those runs. In the user's own session, where that tool isn't there, send with the connector, only to the exact `to` handle from `outbox`. Never message anyone else, and never create a contact.
 
 ## Email (Boardy, and people with an email address)
 

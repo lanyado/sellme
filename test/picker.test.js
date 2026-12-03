@@ -338,13 +338,17 @@ test("opening passes the link as one argument and never uses a shell", async () 
   assert.deepEqual(calls, [["open", ["https://a.com"]], ["xdg-open", ["https://a.com"]], ["rundll32", ["url.dll,FileProtocolHandler", "https://a.com/?a=1&calc"]]]);
 });
 
-test("SECURITY.md's promise holds: no network, and only the link opener, the rewrite, connect, the agent run and the schedule start a program", () => {
+test("SECURITY.md's promise holds: no network, and only the link opener, the rewrite, connect, the agent run, the schedule and SELLME's own send start a program", () => {
   const files = [...fs.readdirSync(path.join(ROOT, "lib")).map((f) => `lib/${f}`), ...fs.readdirSync(path.join(ROOT, "bin")).map((f) => `bin/${f}`)];
   for (const file of files) {
     const text = fs.readFileSync(path.join(ROOT, file), "utf8");
     assert.doesNotMatch(text, /node:(http|https|net|tls|dns|dgram|vm)\b|\bfetch\(|\beval\(|new Function/, file);
-    if (!["lib/open.js", "lib/rewrite.js", "lib/connect.js", "lib/agent.js", "lib/schedule.js", "lib/memory.js"].includes(file)) assert.doesNotMatch(text, /child_process/, file);
+    if (!["lib/open.js", "lib/rewrite.js", "lib/connect.js", "lib/agent.js", "lib/schedule.js", "lib/memory.js", "lib/send.js"].includes(file)) assert.doesNotMatch(text, /child_process/, file);
   }
+  // SELLME's own send starts Messages' AppleScript runner and nothing else, with the words as arguments, never code.
+  const door = fs.readFileSync(path.join(ROOT, "lib/send.js"), "utf8");
+  assert.doesNotMatch(door, /shell:|\bexec\(|execSync/);
+  assert.deepEqual([...door.matchAll(/spawnFn\("([^"]+)"/g)].map((m) => m[1]), ["osascript"]);
   // The rewrite starts only a known AI tool, directly, with its tools off and nothing it could send with.
   const rewriter = fs.readFileSync(path.join(ROOT, "lib/rewrite.js"), "utf8");
   assert.doesNotMatch(rewriter, /shell:|\bexec\(|execSync|API_KEY/);
@@ -549,7 +553,8 @@ const approvedState = () => {
   core.approve(s, item.id);
   return { s, item };
 };
-const SEND = "mcp__messages__tool_send_message";
+// A texting tool SELLME doesn't send through itself: it still has to match an approved message word for word.
+const SEND = "mcp__texts__send_message";
 
 test("a run can send only what was approved, word for word, to that address", () => {
   const { s, item } = approvedState();
@@ -1263,7 +1268,7 @@ test("an answer only the user could give is remembered once it's sent, and a use
 
 test("a fast send is one exact tool call, and only a send the gate cleared and the tool confirmed counts", async () => {
   const { fastPlan, confirmSend } = await import("../lib/agent.js");
-  assert.equal(fastPlan({ channel: "imessage", to: "+15550111", text: "Hi." }).tool, "mcp__messages__tool_send_message");
+  assert.equal(fastPlan({ channel: "imessage", to: "+15550111", text: "Hi." }), null, "SELLME sends an iMessage itself");
   assert.deepEqual(fastPlan({ channel: "linkedin", to: "linkedin.com/in/x", text: "Hi." }).input, { linkedin_username: "linkedin.com/in/x", message: "Hi.", confirm_send: true });
   assert.deepEqual(fastPlan({ channel: "email", person: true, to: "a@b.co", subject: "Maya", text: "Hi.", attach: { filename: "cv.pdf", content: "SELLME_RESUME" } }).input.attachments, [{ filename: "cv.pdf", content: "SELLME_RESUME" }]);
   for (const o of [{ thread: "m1" }, { reply: true }, {}]) {
@@ -1761,7 +1766,12 @@ test("a message the user attaches the resume to themselves is sent as written, n
   const o = core.outbox(s).find((x) => x.id === q.id);
   assert.equal(o.attach_yourself, true);
   assert.match(linkedinChromePlan(o).prompt, /attaches it themselves right after it sends/);
-  assert.match(fastPlan({ channel: "imessage", to: "+15550111", text: "Here's my resume.", attach_yourself: true }).prompt, /don't stop over the missing file/);
+  const { doorRefusal } = await import("../lib/send.js");
+  core.addRecruiter(s, "Sam Rivera", { handle: "+15550111" });
+  const text = core.addDraft(s, { agent: "Sam Rivera", asked: "Send your resume?", text: "Sure. Here's my resume.", sources: ["user"] });
+  text.attach = "manual";
+  if (text.status !== "approved") core.approve(s, text.id, { confirmSensitive: true });
+  assert.equal(doorRefusal(s, text), null, "by iMessage too: the user adds the file in the chat after");
   assert.doesNotMatch(linkedinChromePlan({ ...o, attach_yourself: undefined }).prompt, /attaches it themselves/);
 });
 
