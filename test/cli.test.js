@@ -118,14 +118,15 @@ test("the deck's whole flow works from setup to invoice", () => {
   const { dir, run, shim } = sandbox([".claude"]);
   run();
   shim("auto", "all", "off"); // This walks through approving by hand.
+  // Agents first: connected after the profile, each would get an opening message, which has its own tests below.
+  shim("agent", "add", "Fonzi");
+  shim("agent", "add", "Standout", "--handle", "+15550100");
+  shim("agent", "add", "Boardy", "--handle", "bot@example.com");
   shim("profile", "set", "name", "Maya");
   shim("profile", "set", "roles", "Staff Engineer, Head of AI");
   shim("profile", "set", "floor", "$180K");
   shim("profile", "set", "where", "NYC or remote");
   shim("fact", "add", "Led a team of 6 engineers", "--source", "resume.pdf");
-  shim("agent", "add", "Fonzi");
-  shim("agent", "add", "Standout", "--handle", "+15550100");
-  shim("agent", "add", "Boardy", "--handle", "bot@example.com");
   shim("role", "add", "--company", "Northwind", "--title", "Staff Engineer", "--agent", "Fonzi");
   shim("note", "--agent", "Fonzi", "--text", "New match: Northwind, Staff Engineer");
 
@@ -316,9 +317,9 @@ test("every screen ends with the next step", () => {
   const { run, shim } = sandbox([".claude"]);
   run();
   shim("auto", "all", "off"); // This walks through approving by hand.
+  shim("agent", "add", "Fonzi"); // Before the profile, so no opening message is waiting: that has its own tests.
   for (const [a, b] of [["name", "Maya"], ["roles", "Eng"], ["floor", "$1"], ["where", "NYC"]]) shim("profile", "set", a, b);
   shim("fact", "add", "x", "--source", "y");
-  shim("agent", "add", "Fonzi");
   assert.match(shim().stdout, /→ You’re all caught up\n?$/);
   shim("draft", "--agent", "Fonzi", "--asked", "NYC?", "--text", "Yes.", "--source", "profile.where");
   assert.match(shim().stdout, /→ \/sellme goes through them with you\n?$/);

@@ -13,6 +13,7 @@ Sellme handles your job search, so here's what it does and doesn't do. You can c
   - **The schedule itself.** `lib/schedule.js` adds one launchd job on a Mac (`~/Library/LaunchAgents/sellme.run.plist`), one Task Scheduler task on Windows (“Sellme Check”, which runs `~/.sellme/scheduled-run.cmd`) or one marked cron line on Linux, only when you set a schedule. Turning it off or uninstalling takes it back. Each check's output is saved to `~/.sellme/schedule.log`. On a Mac, a job like this can't read Messages until you give it Full Disk Access, and Sellme can't do that for you.
   - **Connecting a tool.** When you press enter on a connect step or type `sellme connect`, `lib/connect.js` runs that tool's own command to add a server from Sellme's catalog, shown to you first. That changes your AI tool's settings for every folder. Logging in happens in your browser, and Sellme never sees your login.
   - **A memory, only if you connect one.** With `sellme memory connect <folder>`, `lib/memory.js` runs that folder's own Python to keep a searchable index of your search in `~/.sellme/memory.db`, so SELLME can recall what was said before. It always runs in local-only mode, so the text is never sent anywhere (the service may download its embedding model once). Your salary floor, and anything that mentions it, never goes in. `sellme memory off` stops it.
+  - **A desktop notification.** After a background check, `lib/notify.js` starts your system's own notifier (`osascript` on a Mac, `notify-send` on Linux, PowerShell on Windows) when something new needs you. It says only who is waiting, never what was written, since it can show on a locked screen. The words are passed as arguments or environment values, never as code. `sellme notify off` stops it. If you give your own number with `sellme notify phone <number>` (a Mac only), the same one line is also texted to you from your Messages app. This is the one message SELLME sends that isn't a draft you approved: its words are written by code, it goes only to the number you set, it refuses a number that belongs to any of your recruiters, and a run can't set or change it.
 - **No dependencies.** It uses only what comes with Node, and has no install scripts.
 - **No API keys.** It doesn't ask for, store or read any. Your AI tool holds its own sign-in and connector logins.
 - **Your shell profile, only as a last resort.** So plain `sellme` works, install links it into `~/.local/bin` or `~/bin` if either is on your PATH. If neither is, it adds one marked line to your `.zshrc` or bash profile. Uninstall takes back both.
@@ -24,7 +25,7 @@ To check the first two yourself:
 grep -rnE "node:(http|https|net|tls|dns|dgram|child_process|vm)|fetch\(|eval\(|new Function" lib bin
 ```
 
-It should print seven lines: the imports in `lib/agent.js`, `lib/connect.js`, `lib/memory.js`, `lib/open.js`, `lib/rewrite.js`, `lib/schedule.js` and `lib/send.js`.
+It should print eight lines: the imports in `lib/agent.js`, `lib/connect.js`, `lib/memory.js`, `lib/notify.js`, `lib/open.js`, `lib/rewrite.js`, `lib/schedule.js` and `lib/send.js`.
 
 ## What it can't protect you from
 
