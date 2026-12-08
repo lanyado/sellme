@@ -54,7 +54,7 @@ notify: { on: boolean, told: string[], phone: string|null },   // told: ids alre
 setup:  { started: ISO|null, first_agent: ISO|null },           // only stamped for a user who starts after this shipped
 ```
 
-An intake answer is saved in the user's words as a fact with source `you, <date>`. Pay is never an intake question. `told` only holds ids that are still waiting. The text to `phone` is the one message that leaves without a draft: code writes it, it says only who is waiting, and it never goes to an address any agent has.
+An intake answer is saved in the user's words as a fact with source `you, <date>`. Pay is never an intake question. `notify` also keeps `summary_day` and `summary_at`: the local day the daily summary last went, and when, so it goes once a day and counts from the last one. `told` only holds ids that are still waiting. The text to `phone` is the one message that leaves without a draft: code writes it, it says only who is waiting, and it never goes to an address any agent has.
 
 ## Agency
 
@@ -66,6 +66,8 @@ One AI recruiting platform in the catalog. Owned by S5 (directory and matching).
 { name, channel: "mcp"|"imessage"|"email"|"browser", signin, about, mcp?, noChat?,
   for?: "engineering", level?: "senior", regions?: string[], gig?: true, parked?: string }  // read by lib/match.js
 ```
+
+`paused: "why"` on an entry stops SELLME reading or writing to that agent and tells its users once (`notePaused`). `scripts/check-agents.mjs`, run daily in CI, says when one needs it.
 
 `lib/match.js` suggests up to 5 agents to start with from these and the profile, each with a reason. It is a first version of the matcher below: `fit` will replace these hints.
 
@@ -223,6 +225,8 @@ roles: [{
   next_call, call_via, updated, prep?,
 }]
 ```
+
+Built so far beside these (all optional, added as they happen): `created` (ISO, when the role was added), `debriefs: [{ for_call, at, asked, went, next, skipped? }]` (the user's own account of a call, `addDebrief`), and `practice: { at, rounds, notes }` (what the last practice interview said to work on).
 
 Migration: old rows get `key` from agent, company and title (`"fonzi|acme|staff engineer"`); the other new fields start `null`, and `fit` stays empty until the next check scores them.
 
