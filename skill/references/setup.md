@@ -8,7 +8,8 @@ Make this quick: one message from you, one from them, and they're done. Don't as
 > 2. Roles you want
 > 3. Your salary floor (it stays private)
 > 4. Where you'll work
-> 5. I'll sign you up with every recruiter agent in my catalog, like Fonzi, Standout, Boardy and Jack & Jill. Tell me which ones you already use, and any you want to skip.
+> 5. I'll sign you up with the recruiter agents that fit you, like Fonzi, Standout, Boardy and Jack & Jill. Tell me which ones you already use, and any you want to skip.
+> 6. What every recruiter asks, so I never have to ask you again (skip any): where you can work without sponsorship, remote or on-site and whether you'd relocate, when you could start, full-time or contract, the level you want, years of experience, the kind of company you want, and your LinkedIn or GitHub.
 >
 > Sellme is free because it signs you up through its own referral links. If you're hired through one, that recruiter agent may pay Sellme. You pay nothing.
 >
@@ -43,6 +44,14 @@ Save each:
 
 Ask which languages they're happy to interview in, the one they'd rather use first (`en,de`). Confirm the time zone: `sellme profile` shows the one this computer uses.
 
+Save each answer to item 6 in their own words. `{{SELLME}} intake` lists the questions and their ids:
+
+```
+{{SELLME}} intake answer authorization "<their words>"
+```
+
+Don't fill in one they skipped, and never guess one from the resume: an answer here is quoted to recruiters as theirs.
+
 For anything they said never to mention, save each with `{{SELLME}} never-mention "<term>"`.
 
 Save each company that rejected them or that they passed on, so you never bring them up:
@@ -55,7 +64,7 @@ Save each company that shouldn't hear about their search with `--stage passed`. 
 
 ## 3. Recruiter agents
 
-**Sign up for the rest.** Run `{{SELLME}} signup --json`. It lists each agent they aren't connected to yet, and the page to use. Work through all of them except the ones they said to skip or already use.
+**Sign up for the ones that fit.** Run `{{SELLME}} signup --json`. It lists each agent they aren't connected to yet, and the page to use. The ones with `pick: true` come first, each with a `why`: work through those, telling them the reason in a few words, except any they said to skip or already use. Then name the rest in one line and sign them up for any they ask for. A `why_not` says why one wasn't suggested.
 
 - Open each page, using the `url` exactly as given. If it has no `url`, find the official site and tell them.
 - If you can, fill in their name and any contact details on their resume, and only what the form needs.
@@ -78,6 +87,8 @@ Save each company that shouldn't hear about their search with `--stage passed`. 
 | Anything else | ask how it talks | `{{SELLME}} agent add "<name>" --channel mcp|imessage|email|browser [--handle "<address>"]` |
 
 Use the handle they gave you. If they didn't give one, copy it from their real thread with that agent and show it to them. Never guess one. Then check you can actually reach each one using this tool's connectors (see `channels.md`), and record each result with `{{SELLME}} connect "<agent>" ok|signin|access|connector`. Record anything they said to skip with `{{SELLME}} connect "<agent>" skip`.
+
+**One yes opens every conversation.** Each agent you add gets an opening message, written from their profile and their answers to item 6 (`agent add` names its id). They all say the same thing, so show them one and ask for one yes. On a yes, run `{{SELLME}} approve --openings`. It names any that still need their own yes, and why: show those one at a time.
 
 ## 4. Finish
 
