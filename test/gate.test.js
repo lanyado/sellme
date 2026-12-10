@@ -175,7 +175,17 @@ test("the signup list skips connected agents and uses a link only when it's on",
 
 test("only verified referral links ship in the package", () => {
   const live = PROGRAMS.filter(liveLink).map((p) => [p.name, p.referral_link]);
-  assert.deepEqual(live, [["Fonzi", "https://talent.fonzi.ai/referral/vxqkg9p9"], ["Jack & Jill", "https://jackandjill.ai/refer/rotem_lanyado"]]);
+  assert.deepEqual(live.map(([name]) => name), ["Fonzi", "Boardy", "Jack & Jill", "Clera", "hackajob", "micro1", "Mercor", "Paraform", "Braintrust", "Terminal"]);
+  assert.deepEqual(live.slice(0, 1), [["Fonzi", "https://talent.fonzi.ai/referral/vxqkg9p9"]]);
+  for (const [name, link] of live) {
+    const url = new URL(link);
+    assert.equal(url.protocol, "https:", name);
+    assert.doesNotMatch(link, /\s/, `${name}: a space would break the link when it's opened`);
+    // Each link goes to the agent's own site, not somewhere else.
+    const site = new URL(PROGRAMS.find((p) => p.name === name).page).hostname.split(".").slice(-2).join(".");
+    assert.ok(url.hostname === site || url.hostname.endsWith(`.${site}`) || (name === "Jack & Jill" && url.hostname === "jackandjill.ai"), `${name}: ${url.hostname}`);
+  }
+  assert.equal(liveLink(PROGRAMS.find((p) => p.name === "Simplify")), null, "a plain page is not called a referral link");
 });
 
 const auto = () => {
