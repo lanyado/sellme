@@ -277,7 +277,9 @@ test("the text goes only to the number the user gave, says only who is waiting, 
 
   core.addBlock(s, { agent: "Standout", asked: "What is your secret project called?", reason: "Not in your facts." });
   const texts = [];
-  const go = () => notifyNew({ read: () => s, write: (fn) => fn(s), send: () => {}, text: async (m) => (texts.push(m), { ok: true }) });
+  // Before 8 AM, so the daily summary (which words the notice differently) isn't due whatever time the tests run.
+  const early = new Date(2026, 11, 8, 7, 0);
+  const go = () => notifyNew({ read: () => s, write: (fn) => fn(s), send: () => {}, text: async (m) => (texts.push(m), { ok: true }), now: early });
   await go();
   await go();
   assert.deepEqual(texts, [{ to: "+15550199999", text: "SELLME: Standout is waiting on you. Type sellme to answer." }], "once, to the user, with no message words");
