@@ -70,7 +70,7 @@ Save each company that shouldn't hear about their search with `--stage passed`. 
 - If you can, fill in their name and any contact details on their resume, and only what the form needs.
 - Hand over to them for the password, the terms and the final button. Their account, their signature.
 - Don't upload the resume unless they say so.
-- If `uses_referral_link` is true, say so as you open it. Log it with `{{SELLME}} referrals log --agent "<agent>" --stage signup` once they finish.
+- If `uses_referral_link` is true, say so as you open it. SELLME records the sign-up itself when you add the agent, marked "not confirmed". Ask them one thing: did they create a new account just now, or did they already have one? Only for a new account, run `{{SELLME}} referrals log --agent "<agent>" --stage signup`, which confirms it. Never suggest making a second account.
 - If a program is invite-only or they can't get in, say so and move on.
 
 **Connect what they have.**
