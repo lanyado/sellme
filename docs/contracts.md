@@ -56,6 +56,15 @@ setup:  { started: ISO|null, first_agent: ISO|null },           // only stamped 
 
 An intake answer is saved in the user's words as a fact with source `you, <date>`. Pay is never an intake question. `notify` also keeps `summary_day` and `summary_at`: the local day the daily summary last went, and when, so it goes once a day and counts from the last one. `told` only holds ids that are still waiting. The text to `phone` is the one message that leaves without a draft: code writes it, it says only who is waiting, and it never goes to an address any agent has.
 
+## Referral ledger
+
+```js
+referral_offers: { [agent]: { link, how: "opened"|"listed", at: ISO } },   // our link was put in front of the user
+ledger: [{ id, agent, stage, company, link, ts, confirmed?: boolean, via?: "opened"|"listed"|"pipeline" }]
+```
+
+Code writes the ledger, so nothing depends on an AI remembering. `sellme signup` and the app's sign-up button call `offerReferral()`. Connecting that agent within 14 days adds a `signup` entry (`creditSignup()` in `lib/core.js`). `confirmed` is true only when the user said they made a new account (the app asks; `referrals log` confirms); a referral pays only for a new account, and SELLME can't see which it was. A role from that agent reaching interview, offer or hired adds that stage once per company. `paid` is entered by hand. An agent a check added from a message never counts. The ledger stays on the user's machine.
+
 ## Offer, weekly review, demo and the shared scoreboard
 
 ```js
