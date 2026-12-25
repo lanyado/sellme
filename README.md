@@ -78,6 +78,8 @@ Every AI Sellme starts gets these lines, word for word. The jokes stay between y
 <tr><td>🎤 <b>Preps you</b></td><td>The day before a call, the brief is already written. Press p on the role: a two-minute brief on who you're meeting, what's been said, likely questions with answers from your own facts, and what to ask. Then ask SELLME anything about it.</td></tr>
 <tr><td>🚪 <b>Opens every door at once</b></td><td>Answer what every recruiter asks (work authorization, remote or on-site, start date and a few more) once. SELLME suggests where to start and why, writes each agent's opening message from your answers, and one yes sends them all.</td></tr>
 <tr><td>🔔 <b>Tells you</b></td><td>A desktop notification when something needs you, and a text to your own phone if you want one (<code>sellme notify phone</code>, Mac only). It says who is waiting, never what they wrote.</td></tr>
+<tr><td>🥊 <b>Practices with you</b></td><td>On a role, press p, then type <code>practice</code>: five questions one at a time, what landed, what was missing, and a stronger answer from your own facts. For an AI interviewer on camera, it coaches for that. After the real call, three short questions about how it went feed the thank-you and your next brief.</td></tr>
+<tr><td>🗞️ <b>Sums up the day</b></td><td>Once a day, one notification: messages sent, new roles, interviews, and what's waiting. <code>sellme today</code> shows it in full.</td></tr>
 <tr><td>📈 <b>Learns</b></td><td>It learns your style from your edits, nudges each contact on their own clock instead of a fixed number of days, and scores every agent by the interviews it actually got you. After enough unchanged yeses on one topic, it offers to stop asking about that topic.</td></tr>
 <tr><td>🧠 <b>Remembers</b></td><td>What you tell it about yourself, in a note, a talk or an answer ("I ask $120/hr for contract roles", "open to travel"), becomes a fact, so you never say it twice.</td></tr>
 </table>
@@ -173,6 +175,6 @@ Node 18 or newer, on macOS, Windows or Linux, and Claude Code or Codex signed in
 
 ## 🛠️ Develop
 
-No dependencies. `npm test` on Node 18 or newer; tests use throwaway folders and never touch your `~/.sellme`. The README graphics come from `node assets/make-svgs.mjs`.
+No dependencies. `node scripts/check-agents.mjs` checks that every agent in the catalog still answers; CI runs it daily and opens an issue when one doesn't. To stop SELLME reading an agent that's down, add `paused: "why"` to its line in `lib/catalog.js`. That script is the only code here that uses the network, and it isn't part of the package. `npm test` on Node 18 or newer; tests use throwaway folders and never touch your `~/.sellme`. The README graphics come from `node assets/make-svgs.mjs`.
 
 <p align="center"><br><b>MIT.</b> No job, no tokens. Good luck out there. 🫡</p>
