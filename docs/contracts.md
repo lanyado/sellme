@@ -56,6 +56,17 @@ setup:  { started: ISO|null, first_agent: ISO|null },           // only stamped 
 
 An intake answer is saved in the user's words as a fact with source `you, <date>`. Pay is never an intake question. `notify` also keeps `summary_day` and `summary_at`: the local day the daily summary last went, and when, so it goes once a day and counts from the last one. `told` only holds ids that are still waiting. The text to `phone` is the one message that leaves without a draft: code writes it, it says only who is waiting, and it never goes to an address any agent has.
 
+## Offer, weekly review, demo and the shared scoreboard
+
+```js
+role.offer: { base: { amount, currency: string|null, period }, bonus?, equity?, start?, deadline?: ISO, notes?, at: ISO }
+```
+
+- `role.offer` is the company's terms as the user typed them (`sellme offer <role>`, or o on a role). Only the user sets it: a run can't use the command. `offerBrief()` in `lib/offer.js` compares the base with `profile.pay_floor` and says above, at or below, never the floor itself. The prep prompt gets the terms, never the floor. Nothing here drafts a reply.
+- `review()` in `lib/coach.js` is rules over the queue, roles and scorecard: `{ week, findings: [{ id, what, do }] }`. No model, nothing saved.
+- `sellme demo` runs the app with `SELLME_DEMO=1` on a made-up state in `~/.sellme-demo`, removed on exit. While it's set, `isDemo()` stops checks, sends, connecting and scheduling.
+- The shared scoreboard's wire shape is `{ v: 1, agents: [{ agent, matches, talking, interviews, offers, sent, replies, usually_hours }] }` (`lib/scoreboard.js`): catalog agents only, counts capped at 500, nothing else. `aggregate()` shows an agent only once 5 people report on it. Nothing sends it yet: `sellme score --share` prints it.
+
 ## Agency
 
 One AI recruiting platform in the catalog. Owned by S5 (directory and matching). Lives in `lib/catalog.js`, shipped with the code, not in state. Later S8's directory serves the same shape, so the catalog can update without a release; the shipped copy stays as the offline fallback.

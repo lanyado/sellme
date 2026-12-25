@@ -456,8 +456,8 @@ test("everything in the catalog can be signed up for from the app", () => {
   const s = freshState();
   const signups = core.connectList(s).map((i) => i.name).sort();
   assert.deepEqual(signups, Object.values(core.CATALOG).map((e) => e.name).sort());
-  const clera = buildRows(s).find((r) => r.name === "Clera");
-  assert.equal(actionsFor(s, clera, []).find((a) => a.id === "open").url, "https://www.getclera.com/chat");
+  const dex = buildRows(s).find((r) => r.name === "Dex");
+  assert.equal(actionsFor(s, dex, []).find((a) => a.id === "open").url, "https://app.meetdex.ai");
 });
 
 test("a short name isn't mistaken for a catalog service", () => {
@@ -874,13 +874,13 @@ test("a newly connected agent is marked to get its first message, and the mark g
 test("every agent in the catalog has a referral slot, on by default", () => {
   assert.deepEqual(PROGRAMS.map((p) => p.name), Object.values(core.CATALOG).map((e) => e.name));
   assert.ok(PROGRAMS.every((p) => p.referral_link));
-  assert.deepEqual(PROGRAMS.filter(liveLink).map((p) => p.name), ["Fonzi", "Jack & Jill"]);
+  assert.deepEqual(PROGRAMS.filter(liveLink).map((p) => p.name), ["Fonzi", "Boardy", "Jack & Jill", "Clera", "hackajob", "micro1", "Mercor", "Paraform", "Braintrust", "Terminal"]);
 });
 
 test("a placeholder never reaches anyone: it signs up on the plain page and claims no referral", () => {
   const list = signupList([]);
-  const clera = list.find((p) => p.name === "Clera");
-  assert.deepEqual([clera.url, clera.uses_referral_link], ["https://www.getclera.com/chat", false]);
+  const dex = list.find((p) => p.name === "Dex");
+  assert.deepEqual([dex.url, dex.uses_referral_link], ["https://app.meetdex.ai", false]);
   const fonzi = list.find((p) => p.name === "Fonzi");
   assert.deepEqual([fonzi.url, fonzi.uses_referral_link], ["https://talent.fonzi.ai/referral/vxqkg9p9", true]);
   assert.ok(list.every((p) => p.url.startsWith("https://") && !p.url.includes(PLACEHOLDER)));
