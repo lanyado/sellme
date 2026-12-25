@@ -338,17 +338,21 @@ test("opening passes the link as one argument and never uses a shell", async () 
   assert.deepEqual(calls, [["open", ["https://a.com"]], ["xdg-open", ["https://a.com"]], ["rundll32", ["url.dll,FileProtocolHandler", "https://a.com/?a=1&calc"]]]);
 });
 
-test("SECURITY.md's promise holds: no network, and only the link opener, the rewrite, connect, the agent run, the schedule and SELLME's own send start a program", () => {
+test("SECURITY.md's promise holds: no network, and only the link opener, the rewrite, connect, the agent run, the schedule, SELLME's own send and the notifier start a program", () => {
   const files = [...fs.readdirSync(path.join(ROOT, "lib")).map((f) => `lib/${f}`), ...fs.readdirSync(path.join(ROOT, "bin")).map((f) => `bin/${f}`)];
   for (const file of files) {
     const text = fs.readFileSync(path.join(ROOT, file), "utf8");
     assert.doesNotMatch(text, /node:(http|https|net|tls|dns|dgram|vm)\b|\bfetch\(|\beval\(|new Function/, file);
-    if (!["lib/open.js", "lib/rewrite.js", "lib/connect.js", "lib/agent.js", "lib/schedule.js", "lib/memory.js", "lib/send.js"].includes(file)) assert.doesNotMatch(text, /child_process/, file);
+    if (!["lib/open.js", "lib/rewrite.js", "lib/connect.js", "lib/agent.js", "lib/schedule.js", "lib/memory.js", "lib/send.js", "lib/notify.js"].includes(file)) assert.doesNotMatch(text, /child_process/, file);
   }
   // SELLME's own send starts Messages' AppleScript runner and nothing else, with the words as arguments, never code.
   const door = fs.readFileSync(path.join(ROOT, "lib/send.js"), "utf8");
   assert.doesNotMatch(door, /shell:|\bexec\(|execSync/);
   assert.deepEqual([...door.matchAll(/spawnFn\("([^"]+)"/g)].map((m) => m[1]), ["osascript"]);
+  // The notifier starts only the system's own notifier, and its words never become part of a script.
+  const notifier = fs.readFileSync(path.join(ROOT, "lib/notify.js"), "utf8");
+  assert.doesNotMatch(notifier, /shell:|\bexec\(|execSync|\$\{(?:title|body)\}/);
+  assert.deepEqual([...notifier.matchAll(/cmd: "([^"]+)"/g)].map((m) => m[1]), ["osascript", "notify-send", "powershell"]);
   // The rewrite starts only a known AI tool, directly, with its tools off and nothing it could send with.
   const rewriter = fs.readFileSync(path.join(ROOT, "lib/rewrite.js"), "utf8");
   assert.doesNotMatch(rewriter, /shell:|\bexec\(|execSync|API_KEY/);

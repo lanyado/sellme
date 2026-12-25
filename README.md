@@ -76,6 +76,8 @@ Every AI Sellme starts gets these lines, word for word. The jokes stay between y
 <tr><td>🗂️ <b>Keeps your pipeline</b></td><td>Matches, booked calls, rejections and next steps, without you typing any of it.</td></tr>
 <tr><td>💬 <b>Chat</b></td><td>A Chat tab to ask SELLME anything about your search: what to focus on, how a company is going, what to say. It knows your pipeline and remembers what you tell it.</td></tr>
 <tr><td>🎤 <b>Preps you</b></td><td>The day before a call, the brief is already written. Press p on the role: a two-minute brief on who you're meeting, what's been said, likely questions with answers from your own facts, and what to ask. Then ask SELLME anything about it.</td></tr>
+<tr><td>🚪 <b>Opens every door at once</b></td><td>Answer what every recruiter asks (work authorization, remote or on-site, start date and a few more) once. SELLME suggests where to start and why, writes each agent's opening message from your answers, and one yes sends them all.</td></tr>
+<tr><td>🔔 <b>Tells you</b></td><td>A desktop notification when something needs you, and a text to your own phone if you want one (<code>sellme notify phone</code>, Mac only). It says who is waiting, never what they wrote.</td></tr>
 <tr><td>📈 <b>Learns</b></td><td>It learns your style from your edits, nudges each contact on their own clock instead of a fixed number of days, and scores every agent by the interviews it actually got you. After enough unchanged yeses on one topic, it offers to stop asking about that topic.</td></tr>
 <tr><td>🧠 <b>Remembers</b></td><td>What you tell it about yourself, in a note, a talk or an answer ("I ask $120/hr for contract roles", "open to travel"), becomes a fact, so you never say it twice.</td></tr>
 </table>
@@ -106,7 +108,7 @@ Type `sellme`. Arrow keys, enter, or just click.
 - **Inbox**: what needs you: alerts first, then drafts. One key: `y` sells you, `e` edits, `d` talks it over with SELLME. Questions only you can answer come with a suggested reply.
 - **Pipeline**: the next round first, soonest call on top, then everything else by its last move. `p` to prep for a call. Nudge, follow up, move.
 - **Chat**: ask SELLME anything about your search.
-- **Agents**: the catalog of AI recruiters, plus the humans you add. Connect any of them in one step.
+- **Agents**: where to start, with a reason for each, then the rest of the catalog and the humans you add. Connect any of them in one step.
 - **Schedule**: autopilot, how often to check while you're away (hourly by default, while your computer is awake), and everything it did for you.
 
 <p align="center">
@@ -125,13 +127,14 @@ Your resume is enough to start. Connect these in your AI tool (in Claude Code, `
 sellme clippy     # you know what it says
 sellme brag       # a share card with your real numbers
 sellme hired      # stops every agent, and prints the invoice
+sellme intake     # what every agent asks, and how often SELLME had to ask you
 ```
 
 Amount due: one GitHub star ⭐
 
 ## 💸 How it's free
 
-Referral fees. Sellme signs you up with recruiter agents through its own referral links. If you're hired through one, that agent may pay Sellme. **You pay nothing.** It says so whenever it hands you a link, never ranks agents by what they pay, and never asks you to leave an account you already have. It's on by default; to change it, edit `lib/referrals.js`. Signups stay yours: you set the password, accept the terms and press the final button.
+Referral fees. Sellme signs you up with recruiter agents through its own referral links. If you're hired through one, that agent may pay Sellme. **You pay nothing.** It says so whenever it hands you a link, never ranks or suggests agents by what they pay, and never asks you to leave an account you already have. It's on by default; to change it, edit `lib/referrals.js`. Signups stay yours: you set the password, accept the terms and press the final button.
 
 ## 🛡️ What actually keeps it honest
 
