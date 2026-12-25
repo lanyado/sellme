@@ -4,7 +4,7 @@ import * as core from "../lib/core.js";
 import { freshState as newState } from "../lib/store.js";
 // These tests check the approval gate itself, so autopilot is off unless a test turns it on.
 const freshState = () => ({ ...newState(), autopilot: false });
-import { check, isHumanQuestion, numbers, sameCompany, touchesScheduling } from "../lib/truth.js";
+import { check, checkUserWords, isHumanQuestion, numbers, sameCompany, touchesScheduling } from "../lib/truth.js";
 
 function state() {
   const s = freshState();
@@ -174,9 +174,50 @@ test("revealing the floor is flagged, however it's written", () => {
 });
 
 test("a company already in process elsewhere is flagged", () => {
-  const v = check(state(), { text: "Interested.", kind: "nudge", company: "Acme", agent: "Fonzi" });
+  const v = check(state(), { text: "Happy to share my availability.", kind: "nudge", company: "Acme", agent: "Fonzi" });
   assert.ok(codes(v).includes("other_channel"));
   assert.equal(check(state(), { text: "Interested.", kind: "nudge", company: "Acme", agent: "Standout" }).result, "ok");
+});
+
+test("a yes to a company another agency already submitted them to is blocked", () => {
+  // Acme is at interview through Standout in the fixture.
+  const blocked = [
+    { text: "Interested.", kind: "nudge", company: "Acme", agent: "Fonzi" },
+    { text: "Yes, go ahead.", asked: "Shall I submit you to Acme?", kind: "nudge", agent: "Fonzi" },
+    { text: "Sure, please put me forward for the Acme role.", kind: "nudge", agent: "Fonzi" },
+  ];
+  for (const d of blocked) {
+    const v = check(state(), d);
+    assert.equal(v.result, "blocked", d.text);
+    assert.ok(codes(v).includes("already_submitted"), d.text);
+  }
+});
+
+test("only a yes, only another agency, only once submitted", () => {
+  const decline = check(state(), { text: "Thanks, but I'm already in process with Acme.", kind: "nudge", company: "Acme", agent: "Fonzi" });
+  assert.notEqual(decline.result, "blocked", "saying why not is the right answer");
+  assert.ok(codes(decline).includes("other_channel"));
+  const politeNo = check(state(), { text: "Sure, I'd consider it, but I'm already in process with Acme.", kind: "nudge", agent: "Fonzi" });
+  assert.notEqual(politeNo.result, "blocked", "a yes word inside a decline");
+  assert.equal(check(state(), { text: "Yes, go ahead.", asked: "Shall I submit you to Acme?", kind: "nudge", agent: "Standout" }).result, "ok", "the same agency");
+  assert.equal(check(state(), { text: "Yes, go ahead.", asked: "Shall I submit you to Globex?", kind: "nudge", agent: "Fonzi" }).result, "ok", "rejected there, so nobody holds it");
+  const s = state();
+  s.roles[1].stage = "new"; // only suggested, not submitted
+  const suggested = check(s, { text: "Interested.", kind: "nudge", company: "Acme", agent: "Fonzi" });
+  assert.notEqual(suggested.result, "blocked");
+  assert.ok(codes(suggested).includes("other_channel"));
+});
+
+test("autopilot can't say yes to it, and the user can, with their own yes", () => {
+  const s = state();
+  s.autopilot = true;
+  core.addAgent(s, "Fonzi");
+  const q = core.addDraft(s, { agent: "Fonzi", text: "Yes, go ahead.", asked: "Shall I submit you to Acme?", kind: "nudge" });
+  assert.equal(q.status, "blocked");
+  assert.deepEqual(core.outbox(s), []);
+  const theirs = checkUserWords(s, { text: "Yes, go ahead.", asked: "Shall I submit you to Acme?", agent: "Fonzi" });
+  assert.deepEqual(theirs.blocked, []);
+  assert.ok(theirs.sensitive.some((r) => r.code === "already_submitted"), "it still asks for their explicit yes");
 });
 
 test("found by a live test: pretending to be the user is blocked", () => {
@@ -488,4 +529,63 @@ test("a draft that asks questions their attached file may answer is flagged", ()
   assert.ok(flagged.reasons.some((r) => r.code === "their_file" && /northwind\.pdf/.test(r.message) && r.soft));
   const fine = check(state, { text: "Thanks, I'm interested.", asked, kind: "nudge" });
   assert.ok(!fine.reasons.some((r) => r.code === "their_file"));
+});
+
+test("times and dates written the way most of the world writes them still commit the user's time", () => {
+  const books = (text) => touchesScheduling({ text, asked: "When works?", kind: "nudge" });
+  for (const text of [
+    "Yes, 14:30 works for Maya.",
+    "How about 5 Nov at 10h30?",
+    "Maya is free on 12 March.",
+    "Maya can do the 5th of November.",
+    "Maya kann am 5. November.",
+    "Does 2026-11-05 work?",
+    "Maya can talk on 05.11.2026.",
+    "Can we do 15h00?",
+    "Let's talk in 2 hours.",
+    "Noon works for Maya.",
+    "This afternoon is fine.",
+    "Later today works.",
+  ]) assert.equal(books(text), true, text);
+  for (const text of [
+    "Any roles next week?",
+    "These 2 may fit Maya.",
+    "Maya shipped 5 marketing sites.",
+    "Glassdoor rates them 4.5.",
+    "Maya usually replies within 24h.",
+    "Maya has 3 decades of experience.",
+  ]) assert.equal(books(text), false, text);
+  // When a message came, in the same formats, still books nothing.
+  const intro = "Yes, please: Maya would like the intro to Lee Park at Hooli.";
+  for (const asked of ["Boardy, 5 Nov, 14:30: offered an intro to Lee Park.", "Nothing since 3 Nov.", "Still open from 14:05: which are a yes?", "Kai (2026-11-06) offered an intro."]) {
+    assert.equal(touchesScheduling({ text: intro, asked, kind: "reply" }), false, asked);
+  }
+  assert.equal(touchesScheduling({ text: "Yes, that works.", asked: "Kannst du am 5. November um 14:30?", kind: "reply" }), true, "their proposed time still counts");
+});
+
+test("autopilot holds a nudge that names a 24-hour time or a day-first date", () => {
+  const s = state();
+  core.addAgent(s, "Fonzi");
+  const fine = core.addDraft(s, { agent: "Fonzi", kind: "nudge", text: "Any new roles for Maya?", sources: [] });
+  const held = ["Is Maya free at 14:30?", "Could Maya talk on 5 Nov?", "Does 2026-11-05 suit Maya?"].map((text) => core.addDraft(s, { agent: "Fonzi", kind: "nudge", text, asked: "a time", sources: [] }));
+  s.autopilot = true;
+  core.recheckOpen(s);
+  assert.equal(fine.status, "approved", "an ordinary nudge still goes out on autopilot");
+  for (const q of held) {
+    assert.equal(q.status, "pending", q.text);
+    assert.ok(q.check.reasons.some((r) => r.code === "scheduling"), q.text);
+  }
+});
+
+test("day-first and ISO dates aren't read as claims", () => {
+  assert.deepEqual(numbers("Maya is free on 5 Nov or 2026-11-06 at 15h00"), []);
+  assert.deepEqual(numbers("the 5th of November, 2026"), []);
+  assert.deepEqual(numbers("led a team of 6 on 12 March"), ["6"]);
+});
+
+test("pay in other currencies and formats still needs the user", () => {
+  for (const text of ["The budget is €90k.", "The role pays 25 LPA.", "Up to 80.000 EUR.", "£70,000 a year.", "It's 50/hour.", "₪30,000 a month.", "Paid 400 per day.", "90 000 € brut."]) {
+    assert.ok(codes(check(state(), { text, kind: "nudge" })).includes("pay_or_offer"), text);
+  }
+  assert.ok(!codes(check(state(), { text: "Maya is in Pittsburgh and open to remote roles.", kind: "nudge" })).includes("pay_or_offer"));
 });

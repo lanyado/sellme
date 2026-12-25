@@ -37,7 +37,11 @@ Save each:
 {{SELLME}} profile set roles "<role>, <role>"
 {{SELLME}} profile set floor "<salary floor>"
 {{SELLME}} profile set where "<locations>"
+{{SELLME}} profile set languages "<code>,<code>"
+{{SELLME}} profile set timezone "<Area/City>"
 ```
+
+Ask which languages they're happy to interview in, the one they'd rather use first (`en,de`). Confirm the time zone: `sellme profile` shows the one this computer uses.
 
 For anything they said never to mention, save each with `{{SELLME}} never-mention "<term>"`.
 
