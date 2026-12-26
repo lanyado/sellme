@@ -96,7 +96,7 @@ test("Claude Code gets the stand-in alone, the gate hook, and nothing else", asy
     assert.equal(at("--allowedTools"), CANARY_TOOL);
     assert.equal(at("--tools"), "");
     const hooks = JSON.parse(fs.readFileSync(at("--settings"), "utf8")).hooks;
-    assert.match(hooks.PreToolUse[0].hooks[0].command, /agent-gate$/, "the same gate every run gets");
+    assert.match(hooks.PreToolUse[0].hooks[0].command, /agent-gate \|\| exit 2$/, "the same gate every run gets");
   });
 });
 

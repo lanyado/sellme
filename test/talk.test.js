@@ -55,7 +55,7 @@ test("names are found whole and short ones too, and filler words match nothing",
 
 test("an answer comes back with what to remember, and the chat is kept for next time", async () => {
   const { s } = search();
-  const out = await talkTurn(s, [], { tool: { id: "claude" }, run: async () => '{"say": "Prep for Northwind.\\\\nThen nudge Dex.", "remember": ["Prefers remote Fridays"]}' });
+  const out = await talkTurn(s, [{ who: "you", text: "What now? I like remote Fridays" }], { tool: { id: "claude" }, run: async () => '{"say": "Prep for Northwind.\\\\nThen nudge Dex.", "remember": ["Prefers remote Fridays"]}' });
   assert.deepEqual(out, { say: "Prep for Northwind.\nThen nudge Dex.", copy: null, remember: ["Prefers remote Fridays"], drafts: [] });
   assert.match(parseTalk("nope").refused, /form I could read/);
   const asked = parseTalk('{"say": "Done, it\'s in Drafts.", "drafts": [{"to": "Dex", "text": "Thanks for today. I really enjoyed it.", "kind": "thanks", "company": "Northwind"}, {"to": "Nobody Known", "text": "Hi"}]}', s);

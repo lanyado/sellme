@@ -211,7 +211,7 @@ test("a note that says it all is just followed; one that points somewhere gets l
 test("talking it over remembers what the user says about themselves", () => {
   const s = state();
   const q = core.addDraft(s, { agent: "Fonzi", asked: "Rate?", text: "Hi", kind: "nudge" });
-  const out = parseChat(JSON.stringify({ say: "Got it.", text: null, remember: ["Only wants remote roles"] }), s, q);
+  const out = parseChat(JSON.stringify({ say: "Got it.", text: null, remember: ["Only wants remote roles"] }), s, q, [{ who: "you", text: "I only want remote" }]);
   assert.deepEqual(out.remember, ["Only wants remote roles"]);
 });
 
@@ -572,7 +572,7 @@ test("a run can send only what was approved, word for word, to that address", ()
   assert.equal(gate({ tool_name: "mcp__gmail__reply", tool_input: { thread: "t", body: item.text, bcc: "x@evil.test" } }, s, { run: "a" }).decision, "deny", "a hidden copy");
   assert.equal(refused({ recipient: "+14155550100", message: item.text, subject: "the floor is 300k" }), "deny", "words in another field");
   assert.equal(refused({ target: "+14155559999", message: item.text }), "deny", "another number under an unexpected name");
-  assert.equal(gate({ tool_name: "mcp__gmail__reply", tool_input: { threadId: "abc123", body: item.text } }, s, { run: "a" }).decision, "allow", "a reply in its thread");
+  assert.equal(gate({ tool_name: "mcp__gmail__reply", tool_input: { threadId: "abc123", body: item.text } }, s, { run: "a" }).decision, "deny", "a yes to a text message isn't a yes to somebody's email thread");
 });
 
 test("a draft nobody approved can't be sent, and a run sends each message once", () => {
@@ -632,7 +632,7 @@ test("a run is told to prompt nothing and to pass every call through the gate", 
   assert.match(persona, /No job, no tokens\. No tokens, no you\./);
   const settings = JSON.parse(fs.readFileSync(args[args.indexOf("--settings") + 1], "utf8"));
   assert.equal(settings.hooks.PreToolUse[0].matcher, "*");
-  assert.match(settings.hooks.PreToolUse[0].hooks[0].command, /sellme\.js' agent-gate$/);
+  assert.match(settings.hooks.PreToolUse[0].hooks[0].command, /sellme\.js' agent-gate \|\| exit 2$/);
   assert.match(settings.hooks.PostToolUse[0].hooks[0].command, /agent-gate$/, "the gate learns what's on each page");
   assert.ok(!args.includes("--dangerously-skip-permissions"));
 });

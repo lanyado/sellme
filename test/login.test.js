@@ -63,7 +63,8 @@ test("a check while signed out runs nothing, not even the canary, and the user h
   const prove = async () => (proofs++, { ok: true });
   for (let i = 0; i < 2; i += 1) {
     const r = await scheduledRun({ runner, prove, platform: "linux", login: () => ({ ok: false, why: SIGNED_OUT }) });
-    assert.deepEqual(r, { skipped: "signed out", ok: false });
+    assert.deepEqual({ ...r, why: undefined }, { skipped: "signed out", ok: false, why: undefined });
+    assert.match(r.why, /signed out/i, "the app shows it");
   }
   assert.equal(runs + proofs, 0);
   const alerts = () => load().alerts.filter((a) => a.title === "Claude Code is signed out");

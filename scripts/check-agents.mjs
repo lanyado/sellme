@@ -9,12 +9,13 @@ const TIMEOUT_MS = 20_000;
 
 /**
  * What a response says about a site. A sign-in wall or a bot check (401, 403, 429) means it's there but won't talk
- * to a script, so that's not a failure. @returns "ok" | "blocked" | "down"
+ * to a script, so that's not a failure. An MCP server answers a plain page request with 400 or 406. @returns "ok" | "blocked" | "down"
  */
-export function classify({ status, error }) {
+export function classify({ status, error, what }) {
   if (error) return "down";
   if (status >= 200 && status < 400) return "ok";
   if ([401, 403, 405, 429].includes(status)) return "blocked";
+  if (what === "server" && [400, 406].includes(status)) return "blocked";
   return "down";
 }
 
@@ -39,8 +40,8 @@ export async function checkAll({ catalog = CATALOG, fetchFn = fetch } = {}) {
   return Promise.all(
     targets(catalog).map(async (t) => {
       let seen = await look(t.url, fetchFn);
-      if (classify(seen) === "down") seen = await look(t.url, fetchFn);
-      return { ...t, ...seen, result: classify(seen) };
+      if (classify({ ...t, ...seen }) === "down") seen = await look(t.url, fetchFn);
+      return { ...t, ...seen, result: classify({ ...t, ...seen }) };
     }),
   );
 }
