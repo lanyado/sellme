@@ -19,6 +19,7 @@ jobs:
         with:
           node-version: 22
       - id: check
+        shell: bash # Turns on pipefail, so a failed check isn't hidden by tee.
         run: node scripts/check-agents.mjs | tee report.txt
         continue-on-error: true
       - name: Open or update the issue

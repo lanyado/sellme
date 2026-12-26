@@ -171,6 +171,8 @@ Something SELLME wants to send. Owned by S6 (safety) and S7 (the work). This is 
 
 Also on a draft: `opening: true` marks the first message to an agent the user just connected, written by code from the profile and the intake answers (`draftOpening` in `lib/core.js`). It never goes by itself, in any consent mode.
 
+`hold: true` marks a message the user asked for themselves (a nudge or follow-up from the Pipeline tab, or one from a talk with SELLME). It waits for their yes, on autopilot too.
+
 `text` may not change after approval. An edit sends the draft back to `pending`, as `editDraft` does today.
 
 ## Consent
