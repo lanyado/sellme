@@ -1,3 +1,4 @@
+import "./home.js";
 // Opens the real app in a terminal and uses it, so what only shows up on a real screen breaks here, not for the user.
 import assert from "node:assert/strict";
 import { test } from "node:test";

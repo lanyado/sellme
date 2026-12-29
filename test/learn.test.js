@@ -1,3 +1,4 @@
+import "./home.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { addAgent, addDraft, approve, editDraft, instruct, markSent, setSuggestion, addBlock } from "../lib/core.js";

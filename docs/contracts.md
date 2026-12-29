@@ -54,7 +54,7 @@ notify: { on: boolean, told: string[], phone: string|null },   // told: ids alre
 setup:  { started: ISO|null, first_agent: ISO|null },           // only stamped for a user who starts after this shipped
 ```
 
-An intake answer is saved in the user's words as a fact with source `you, <date>`. Pay is never an intake question. `notify` also keeps `summary_day` and `summary_at`: the local day the daily summary last went, and when, so it goes once a day and counts from the last one. `told` only holds ids that are still waiting. The text to `phone` is the one message that leaves without a draft: code writes it, it says only who is waiting, and it never goes to an address any agent has.
+An intake answer is saved in the user's words as a fact with source `you, <date>`. Pay is never an intake question. `notify` also keeps `summary_day` and `summary_at`: the local day the daily summary last went, and when, so it goes once a day and counts from the last one. `summary_from` is where that summary started counting, so `sellme today` shows the same day it did. `told` only holds ids that are still waiting. The text to `phone` is the one message that leaves without a draft: code writes it, it says only who is waiting, and it never goes to an address any agent has.
 
 ## Referral ledger
 
@@ -170,6 +170,14 @@ Something SELLME wants to send. Owned by S6 (safety) and S7 (the work). This is 
 ```
 
 Also on a draft: `opening: true` marks the first message to an agent the user just connected, written by code from the profile and the intake answers (`draftOpening` in `lib/core.js`). It never goes by itself, in any consent mode.
+
+`by_user: true`, on a message recorded with `sellme wrote`, means the user recorded it, not a run. Only then does it count as the user having written to a new contact.
+
+`added_by: "run"`, on a role, means a check added it. It can't reopen a company the user is done with. `was`, on a role a check closed, is the stage it was at, so the company isn't free for another agency until the user says so. Both go once the user sets the stage.
+
+`send_confirmed.by` is `"tool"` (a tool said it sent the message) or `"click"` (Send was pressed in a browser, which may not have landed), with the `text` that went. A message a tool sent never goes again.
+
+The check reason `under_floor` says a job pays under the user's floor. Neither it nor `floor` is ever shown to a run.
 
 `hold: true` marks a message the user asked for themselves (a nudge or follow-up from the Pipeline tab, or one from a talk with SELLME). It waits for their yes, on autopilot too.
 

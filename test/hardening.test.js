@@ -1,3 +1,4 @@
+import "./home.js";
 // Holes found in the December 2026 review of the send gate, the truth check and storage. Each test is one way a run
 // that a recruiter's message had fooled, or a crash, could have got something past them.
 import assert from "node:assert/strict";

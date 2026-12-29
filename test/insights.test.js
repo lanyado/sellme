@@ -1,3 +1,4 @@
+import "./home.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { BRIEF_VERSION, answerEarned, addAgent, addDraft, addRole, approve, earnedOffer, earnedStreak, instruct, markSent, pushList, setAuto, setRole, skip, topicOf } from "../lib/core.js";

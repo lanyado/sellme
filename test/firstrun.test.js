@@ -1,3 +1,4 @@
+import "./home.js";
 // The first run: notifications, where to start, the opening message, the intake answers and the readiness score.
 import assert from "node:assert/strict";
 import fs from "node:fs";
