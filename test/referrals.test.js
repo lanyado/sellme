@@ -1,3 +1,4 @@
+import "./home.js";
 // The referral ledger is written by code: a sign-up when an agent is connected after SELLME offered its link, and
 // each later stage as the pipeline reaches it.
 import assert from "node:assert/strict";

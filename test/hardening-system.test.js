@@ -1,3 +1,4 @@
+import "./home.js";
 // The other half of the December 2026 review: booking, what's remembered, locks, the schedule, install and uninstall.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";

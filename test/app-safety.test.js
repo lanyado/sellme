@@ -1,3 +1,4 @@
+import "./home.js";
 // What a yes covers, and what typing, a background check or Ctrl-C can do to the app, in a real terminal.
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";

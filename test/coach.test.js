@@ -1,3 +1,4 @@
+import "./home.js";
 // The demo, the weekly review, the offer brief, and the half of the shared scoreboard that needs no service.
 import assert from "node:assert/strict";
 import fs from "node:fs";

@@ -1,3 +1,4 @@
+import "./home.js";
 // Practice interviews, the debrief after a call, the daily summary, and agents the catalog has paused.
 import assert from "node:assert/strict";
 import { test } from "node:test";

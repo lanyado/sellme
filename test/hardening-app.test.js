@@ -1,3 +1,4 @@
+import "./home.js";
 // The app's rules from the December 2026 review that need no terminal to check.
 import assert from "node:assert/strict";
 import { test } from "node:test";

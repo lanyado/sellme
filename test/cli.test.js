@@ -1,3 +1,4 @@
+import "./home.js";
 // End to end through the real binary, with HOME pointed at a throwaway folder.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
