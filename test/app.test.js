@@ -52,3 +52,35 @@ test("/remember saves what follows as a fact, even with no AI tool to answer", {
   await app.close();
   assert.ok(facts.includes("My email is now maya@example.com"), `${facts}\n${app.out.slice(-1500)}`);
 });
+
+test("setup isn't a dead end when nothing here can read the resume: you type your facts instead", { skip: NO_PTY }, async () => {
+  const app = openApp((s) => {
+    s.facts = [];
+    s.profile = { name: null, roles: [], floor: null, where: null, never_mention: [] };
+  });
+  await app.until("Your resume.");
+  app.type("facts\r");
+  await app.until("Fact 1");
+  app.type("\r"); // Nothing typed yet, so there's nothing to go on with.
+  await app.until("at least one");
+  app.type("Led a team of 6 at Acme\r");
+  await app.until("Fact 2");
+  app.type("8 years of Go\r");
+  await app.until("Fact 3");
+  app.type("\r");
+  await app.until("Your name");
+  const { facts } = app.saved();
+  await app.close();
+  assert.deepEqual(facts.map((f) => [f.text, f.source]), [["Led a team of 6 at Acme", "you, in setup"], ["8 years of Go", "you, in setup"]], app.out.slice(-1500));
+  assert.doesNotMatch(app.out, /2 facts from your resume/, "they didn't come from a resume");
+});
+
+test("a resume that can't be read says how to carry on without it", { skip: NO_PTY }, async () => {
+  const app = openApp((s) => (s.facts = []));
+  await app.until("Your resume.");
+  app.type("/nowhere/resume.pdf\r");
+  await app.until("No AI tool here to read it");
+  const shown = app.out.slice(app.out.indexOf("No AI tool here to read it"));
+  await app.close();
+  assert.match(shown, /type facts/i, shown.slice(-1500));
+});

@@ -875,7 +875,7 @@ test("a newly connected agent is marked to get its first message, and the mark g
 test("every agent in the catalog has a referral slot, on by default", () => {
   assert.deepEqual(PROGRAMS.map((p) => p.name), Object.values(core.CATALOG).map((e) => e.name));
   assert.ok(PROGRAMS.every((p) => p.referral_link));
-  assert.deepEqual(PROGRAMS.filter(liveLink).map((p) => p.name), ["Fonzi", "Boardy", "Jack & Jill", "Clera", "hackajob", "micro1", "Mercor", "Paraform", "Braintrust", "Terminal"]);
+  assert.deepEqual(PROGRAMS.filter(liveLink).map((p) => p.name), ["Fonzi", "Boardy", "Jack & Jill", "Clera", "hackajob", "micro1", "Mercor", "Braintrust", "Terminal"]);
 });
 
 test("a placeholder never reaches anyone: it signs up on the plain page and claims no referral", () => {

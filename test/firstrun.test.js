@@ -102,7 +102,23 @@ test("someone who isn't an engineer isn't sent to engineering agents, and no Mac
   const names = picks.map((p) => p.name);
   for (const no of ["Fonzi", "Dex", "hackajob", "Standout", "Clera"]) assert.ok(!names.includes(no), no);
   assert.ok(names.includes("Jack & Jill"));
-  assert.match(rest.find((r) => r.name === "Standout").why_not, /needs a Mac/);
+  assert.match(rest.find((r) => r.name === "Clera").why_not, /needs a Mac/);
+});
+
+test("an agent whose terms ban bots is never suggested, on any machine, and says why", () => {
+  for (const platform of ["darwin", "linux", "win32"]) {
+    const { picks, rest } = pickAgents(seeker(), { platform, max: 99 });
+    for (const name of ["Standout", "Simplify"]) {
+      assert.ok(!picks.some((p) => p.name === name), `${name} on ${platform}`);
+      assert.match(rest.find((r) => r.name === name).why_not, /terms ban bots/, `${name} on ${platform}`);
+    }
+  }
+});
+
+test("nothing we publish promises checks around the clock: they stop when the computer sleeps", () => {
+  for (const file of ["README.md", "package.json", "assets/hero.svg"]) {
+    assert.doesNotMatch(fs.readFileSync(path.join(ROOT, file), "utf8"), /24\/7|365 days|around the clock/i, file);
+  }
 });
 
 test("a connected or skipped agent isn't suggested again, and Terminal only where it hires", () => {
